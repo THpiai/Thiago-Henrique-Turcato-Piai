@@ -6,7 +6,7 @@ import { fmtN, hojeISO, num } from '../lib/formato'
 import { apagar, restaurar, salvar } from '../lib/sync'
 import { BotaoApagar, mostrarDesfazer } from '../components/Apagar'
 import { fmtData } from '../lib/formato'
-import { Aviso, Escolha, Rotulo } from '../components/ui'
+import { Carregando, Aviso, Escolha, Rotulo } from '../components/ui'
 import { precoMercado, referenciaInsumo } from '../lib/mercado'
 
 /** Saldo do servidor mais o que ainda está só no celular. */
@@ -33,7 +33,7 @@ function useSaldos() {
 export function Estoque() {
   const linhas = useSaldos()
   const [form, setForm] = useState(false)
-  if (!linhas) return <p className="vazio">Carregando…</p>
+  if (!linhas) return <Carregando />
   if (form) return <FormMovimento pronto={() => setForm(false)} />
   const valor = linhas.reduce((s, l) => s + (l.custo != null && l.saldo > 0 ? l.custo * l.saldo : 0), 0)
   return (

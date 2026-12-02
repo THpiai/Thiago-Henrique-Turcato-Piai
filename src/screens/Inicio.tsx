@@ -4,7 +4,7 @@ import { db } from '../lib/db'
 import { abaixoDoMinimo, chuvaPeriodo, chuvaPrevista, climaNaHora, janelasAplicacao, resumoTalhao, type Dados, type Resumo } from '../lib/painel'
 import { COR_CULTURA } from '../lib/opcoes'
 import { fmtData, fmtDataHora, fmtN } from '../lib/formato'
-import { Aviso } from '../components/ui'
+import { Carregando, Aviso } from '../components/ui'
 import { Icone } from '../components/Icone'
 import { FiltroTalhoes, useFiltrados } from '../components/FiltroTalhoes'
 import { EmAndamento } from '../components/EmAndamento'
@@ -21,7 +21,7 @@ export function Inicio({ abrirTalhao, ir }: { abrirTalhao: (id: string) => void;
   // Filtro de talhões: números, grade e Atenção mostram só os talhões escolhidos.
   const resumos = useFiltrados(todos)
   const [periodo] = usePeriodo()
-  if (!d) return <p className="vazio">Carregando…</p>
+  if (!d) return <Carregando />
   // Período: "safra inteira" = as operações da safra atual de cada talhão; senão, as datas escolhidas.
   const faixa = faixaDoPeriodo(periodo)
   const opsPeriodo = faixa ? opsNaFaixa(d.operacoes.filter((o) => resumos.some((r) => r.talhao.id === o.talhao_id)), faixa) : resumos.flatMap((r) => r.operacoesCiclo)

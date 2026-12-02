@@ -62,19 +62,32 @@ export function BarraSync() {
   }, [])
   if (!e) return null
   const cls = e.comErro ? 'sync erro' : !e.online ? 'sync off' : e.pendentes ? 'sync pend' : 'sync ok'
-  const txt = e.comErro
-    ? `${e.comErro} registro(s) com problema`
+  // Texto curto sempre visível; o detalhe some no celular para não cortar a frase.
+  const [txt, det] = e.comErro
+    ? [`${e.comErro} com problema`, '']
     : !e.online
-      ? e.pendentes ? `Sem sinal · ${e.pendentes} guardado(s) no celular` : 'Sem sinal · pode registrar normalmente'
-      : e.enviando ? 'Enviando…'
-        : e.pendentes ? `${e.pendentes} aguardando envio` : `Tudo enviado${e.ultimaSync ? ' · ' + fmtDataHora(e.ultimaSync) : ''}`
+      ? e.pendentes ? [`${e.pendentes} guardado(s) no celular`, 'sem sinal'] : ['Sem sinal', 'pode registrar normalmente']
+      : e.enviando ? ['Enviando…', '']
+        : e.pendentes ? [`${e.pendentes} aguardando envio`, ''] : ['Tudo enviado', e.ultimaSync ? fmtDataHora(e.ultimaSync) : '']
   return (
-    <button className={cls} data-testid="sync" onClick={() => void sincronizar(supabase)} title="Toque para sincronizar agora">
-      <span className="ponto" /> {txt}
+    <button className={cls + (e.enviando ? ' girando' : '')} data-testid="sync" onClick={() => void sincronizar(supabase)} title={`${txt}${det ? ' · ' + det : ''}. Toque para sincronizar agora.`}>
+      <span className="ponto" /> <span className="sync-txt">{txt}</span>{det && <span className="sync-det"> · {det}</span>}
     </button>
   )
 }
 
 export function Aviso({ children, tipo = 'info' }: { children: ReactNode; tipo?: 'info' | 'alerta' | 'ok' }) {
   return <div className={`aviso ${tipo}`}>{children}</div>
+}
+
+/** Esqueleto enquanto os dados do celular são lidos: mostra a forma da tela em vez de um texto solto. */
+export function Carregando({ linhas = 3 }: { linhas?: number }) {
+  return (
+    <div className="carregando" role="status" aria-live="polite">
+      <span className="sr">Carregando…</span>
+      <i className="esq esq-titulo" />
+      <i className="esq esq-sub" />
+      <div className="esq-grade">{Array.from({ length: linhas }, (_, n) => <i key={n} className="esq esq-bloco" />)}</div>
+    </div>
+  )
 }

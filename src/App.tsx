@@ -6,7 +6,7 @@ import { iniciarSync, receber } from './lib/sync'
 import { SessaoCtx, useSessao, type Sessao } from './lib/hooks'
 import { Icone } from './components/Icone'
 import type { Pessoa } from './lib/tipos'
-import { BarraSync } from './components/ui'
+import { BarraSync, Carregando } from './components/ui'
 import { AguardandoLiberacao, Login } from './screens/Login'
 import { Inicio } from './screens/Inicio'
 import { TalhaoDetalhe } from './screens/Talhao'
@@ -69,7 +69,7 @@ export function App() {
     setFase({ f: 'login' })
   }, [])
 
-  if (fase.f === 'carregando') return <p className="vazio">Carregando…</p>
+  if (fase.f === 'carregando') return <Carregando />
   if (fase.f === 'login') return <Login />
   if (fase.f === 'aguardando') return <AguardandoLiberacao email={fase.email} sair={() => void sair()} />
   const sessao: Sessao = {
@@ -128,14 +128,14 @@ function Casca() {
   return (
     <div className={tela === 'mapa' ? 'app com-mapa' : 'app'}>
       <header className="topo-app">
-        <span className="marca-app"><img src="./icon-192.png" alt="" width={30} height={30} /><span><b>PIAI</b><small>Fazenda Controle Total</small></span></span>
+        <span className="marca-app"><img src="./icon-192.png" alt="" width={32} height={32} /><span><b>PIAI</b><small>Flor da Mata</small></span></span>
         <BarraSync />
       </header>
       <nav className="abas" aria-label="Principal">
         <span className="marca-lateral"><img src="./icon-192.png" alt="" width={40} height={40} /><span><b>PIAI</b><small>Fazenda Controle Total</small><small className="fazenda">Flor da Mata</small></span></span>
         {abas.map((x) => (
-          <button key={x.id} className={aba === x.id && !(x.id === 'mais' && extras.some((e) => e.id === tela)) ? 'on' : ''} onClick={() => ir(x.id)} aria-current={aba === x.id ? 'page' : undefined}>
-            <Icone n={x.i} />{x.t}
+          <button key={x.id} className={[x.id === 'registrar' ? 'central' : '', aba === x.id && !(x.id === 'mais' && extras.some((e) => e.id === tela)) ? 'on' : ''].join(' ').trim() || undefined} onClick={() => ir(x.id)} aria-current={aba === x.id ? 'page' : undefined}>
+            <span className="aba-icone"><Icone n={x.i} /></span><span className="aba-txt">{x.t}</span>
           </button>
         ))}
         <div className="secundarias">
@@ -146,9 +146,9 @@ function Casca() {
             </button>
           ))}
         </div>
-        <div className="rodape-lateral"><BarraSync /><small>{eu.nome} · {eu.perfil}</small></div>
+        <div className="rodape-lateral"><BarraSync /><span className="quem"><b>{eu.nome}</b><small>{eu.perfil === 'dono' ? 'Dono' : eu.perfil === 'operador' ? 'Operador' : 'Encarregado'}</small></span></div>
       </nav>
-      <main className={tela === 'mapa' ? 'conteudo cheio' : 'conteudo'}>{conteudo}</main>
+      <main className={tela === 'mapa' ? 'conteudo cheio' : 'conteudo'} key={tela}>{conteudo}</main>
       <BarraDesfazer />
       <BarraErro />
     </div>

@@ -13,6 +13,7 @@ import { fmtData, fmtDataHora, fmtN } from '../lib/formato'
 import { alterar, apagar, restaurar } from '../lib/sync'
 import type { TabelaSync } from '../lib/db'
 import { BotaoApagar, mostrarDesfazer } from '../components/Apagar'
+import { Carregando } from '../components/ui'
 import { EmAndamento } from '../components/EmAndamento'
 import { ehAereo, resumoAereo } from '../lib/aereo'
 import { condicaoAplicacao, duracaoDias, fichaSafra, operacoesDaSafra, TIPOS_APLICACAO } from '../lib/operacoes'
@@ -34,7 +35,7 @@ export function TalhaoDetalhe({ id, voltar, editarCiclo }: { id: string; voltar:
   const t = d?.talhoes.find((x) => x.id === id)
   const r = useMemo(() => (d && t ? resumoTalhao(t, d) : null), [d, t])
   const [periodo] = usePeriodo()
-  if (!d || !t || !r) return <p className="vazio">Carregando…</p>
+  if (!d || !t || !r) return <Carregando />
   const faixa = faixaDoPeriodo(periodo)
   const nomeInsumo = (i: string) => insumos.find((x) => x.id === i)?.nome ?? 'insumo'
   const sedeId = sedeDoTalhao(t, d.sedes)?.id
