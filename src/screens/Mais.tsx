@@ -8,7 +8,7 @@ import { apagar, restaurar, salvar } from '../lib/sync'
 import { BotaoApagar, mostrarDesfazer } from '../components/Apagar'
 import { Aviso, Escolha, Rotulo } from '../components/ui'
 import { Icone } from '../components/Icone'
-import { CLASSES_INSUMO } from '../lib/problemas'
+import { CLASSES_INSUMO, DICA_CLASSE, classeAtual } from '../lib/problemas'
 import { doseMercado, INSUMOS_MERCADO, precoMercado, referenciaCultura, referenciaInsumo } from '../lib/mercado'
 import type { Ciclo, Insumo } from '../lib/tipos'
 
@@ -217,7 +217,7 @@ function FormInsumo({ i, pronto, abrir }: { i: Partial<Insumo>; pronto: () => vo
     : 0), [i.id]) ?? 0
   const [f, setF] = useState<Record<string, string>>(() => ({
     nome: i.nome ?? '', tipo: i.tipo ?? '', unidade: i.unidade ?? '', minimo: String(i.estoque_minimo ?? ''),
-    fabricante: i.fabricante ?? '', ingrediente_ativo: i.ingrediente_ativo ?? '', classe: i.classe ?? '',
+    fabricante: i.fabricante ?? '', ingrediente_ativo: i.ingrediente_ativo ?? '', classe: classeAtual(i.classe) ?? '',
     dose: i.dose_ha_padrao != null ? String(i.dose_ha_padrao).replace('.', ',') : '',
     preco: i.preco_unitario != null ? String(i.preco_unitario).replace('.', ',') : '',
   }))
@@ -276,8 +276,9 @@ function FormInsumo({ i, pronto, abrir }: { i: Partial<Insumo>; pronto: () => vo
       <div className="duas">
         <div><Rotulo t="Fabricante"><input value={f.fabricante} onChange={(e) => s('fabricante')(e.target.value)} placeholder={pad.fabricante ? `(${pad.fabricante})` : ''} /></Rotulo><Pad k="fabricante" /></div>
       </div>
-      <Escolha t="Classe" dica="O app usa a classe para saber que uma aplicação está tratando um problema (inseticida para praga, herbicida para daninha, fungicida para doença)"
+      <Escolha t="Classe" dica={DICA_CLASSE[f.classe] ?? 'O app usa a classe para saber que uma aplicação está tratando um problema (inseticida ou biológico para praga, herbicida para daninha, fungicida ou biológico para doença)'}
         opcoes={CLASSES} valor={f.classe} muda={s('classe')} />
+      {f.classe && !CLASSES.includes(f.classe) && <small className="dica txt-atencao">Classe antiga "{f.classe}": escolha uma da lista.</small>}
       <Pad k="classe" />
       <Rotulo t="Ingrediente ativo"><input value={f.ingrediente_ativo} onChange={(e) => s('ingrediente_ativo')(e.target.value)} placeholder={pad.ingrediente_ativo ? `(${pad.ingrediente_ativo})` : ''} /></Rotulo>
       <Pad k="ingrediente_ativo" />
@@ -315,7 +316,7 @@ const CLASSES = [...CLASSES_INSUMO] as string[]
 function classeEscolha(c?: string | null): string | null {
   if (!c) return null
   if (CLASSES.includes(c)) return c
-  if (/^adubo/i.test(c)) return 'Adubo'
+  if (/^adubo|^fertilizante/i.test(c)) return classeAtual(c)
   if (/calc|gesso/i.test(c)) return 'Corretivo'
   if (/diesel/i.test(c)) return 'Combustível'
   if (/muda|semente/i.test(c)) return /trat/i.test(c) ? 'Tratamento de sementes' : 'Semente'

@@ -5,22 +5,44 @@ import { referenciaInsumo } from './mercado'
 export const TIPOS_PROBLEMA = ['Praga', 'Planta daninha', 'Doença', 'Falha de estande', 'Outro'] as const
 export const GRAVIDADES = ['Leve', 'Média', 'Alta'] as const
 export const QUEM_VIU = ['Equipe', 'Vendedor', 'Agrônomo'] as const
-export const CLASSES_INSUMO = ['Herbicida', 'Inseticida', 'Fungicida', 'Acaricida', 'Nematicida', 'Tratamento de sementes', 'Adjuvante', 'Adubo', 'Corretivo', 'Semente', 'Combustível', 'Outro'] as const
+/** Classes de insumo, nos nomes das categorias do MAPA (fertilizantes: Decreto 4.954/2004; biológicos: Lei 15.070/2024). */
+export const CLASSES_INSUMO = [
+  'Herbicida', 'Inseticida', 'Fungicida', 'Acaricida', 'Nematicida', 'Biológico', 'Tratamento de sementes', 'Adjuvante',
+  'Fertilizante de solo', 'Fertilizante foliar', 'Corretivo', 'Inoculante', 'Bioestimulante', 'Semente', 'Combustível', 'Outro',
+] as const
+/** O que cada classe quer dizer, mostrado no cadastro do insumo. */
+export const DICA_CLASSE: Record<string, string> = {
+  'Biológico': 'Controle biológico de praga, doença ou nematoide (Bacillus, Trichoderma, Beauveria…). Conta como tratamento.',
+  'Fertilizante de solo': 'Vai no solo: sulco, lanço ou cobertura (NPK, ureia, KCl, MAP, organomineral).',
+  'Fertilizante foliar': 'Aplicado na folha, na calda: micronutrientes, aminoácidos, quelatados (Boro, Zinco, Manganês…).',
+  'Bioestimulante': 'Hormônios ou extratos que estimulam a planta (ex.: Stimulate). Não é fertilizante.',
+  'Inoculante': 'Bactérias para fixar nitrogênio ou solubilizar nutrientes (Bradyrhizobium, Azospirillum).',
+  'Corretivo': 'Calcário e gesso.',
+  'Adjuvante': 'Melhora a calda (espalhante, óleo, redutor de deriva). Não nutre nem controla.',
+}
+/** Nome antigo da classe no nome atual (registros feitos antes da troca, ainda no celular). */
+export function classeAtual(c?: string | null): string | null {
+  const t = c?.trim()
+  if (!t) return null
+  if (/^adubo foliar|^foliar/i.test(t)) return 'Fertilizante foliar'
+  if (/^adubo|^fertilizante$/i.test(t)) return 'Fertilizante de solo'
+  return t
+}
 
 /** Depois de quantos dias do tratamento o app pergunta "resolveu?" (calibrar com o uso). */
 export const DIAS_PERGUNTAR = 14
 
 /** Classe de produto que trata cada tipo de problema. */
 const CLASSE_DO_TIPO: Record<string, RegExp> = {
-  Praga: /inseti|acari/i,
+  Praga: /inseti|acari|biol[oó]gico/i,
   'Planta daninha': /herbi/i,
-  Doença: /fungi/i,
+  Doença: /fungi|biol[oó]gico/i,
 }
 export const classeQueTrata = (tipo: string) => ({ Praga: 'inseticida', 'Planta daninha': 'herbicida', Doença: 'fungicida' } as Record<string, string>)[tipo]
 
 /** Classe do insumo: a cadastrada; senão a da base de mercado. */
 export function classeDoInsumo(i?: Pick<Insumo, 'classe' | 'nome'>): string | null {
-  return i?.classe || referenciaInsumo(i?.nome)?.classe || null
+  return classeAtual(i?.classe) || classeAtual(referenciaInsumo(i?.nome)?.classe) || null
 }
 
 /** Gravidade do problema (registros antigos usavam "urgência" Baixa/Média/Alta). */
