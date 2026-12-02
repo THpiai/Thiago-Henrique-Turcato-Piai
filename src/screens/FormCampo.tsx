@@ -8,26 +8,13 @@ import { salvar } from '../lib/sync'
 import { Aviso, Escolha, Rotulo, SeletorTalhao } from '../components/ui'
 import { MapaPonto } from '../components/MapaPonto'
 import type { Ponto } from '../lib/geo'
+import { reduzirFoto as reduzir } from '../lib/foto'
 
 const NOMES: Record<string, string[]> = {
   Praga: ['Percevejo-marrom', 'Lagarta-falsa-medideira', 'Helicoverpa', 'Lagarta-do-cartucho', 'Mosca-branca', 'Cigarrinha-do-milho', 'Pulgão', 'Broca-da-cana', 'Cigarrinha-das-raízes', 'Sphenophorus'],
   'Planta daninha': ['Buva', 'Capim-amargoso', 'Capim-pé-de-galinha', 'Caruru', 'Corda-de-viola', 'Trapoeraba', 'Soja tiguera', 'Milho tiguera'],
   Doença: ['Ferrugem-asiática', 'Mancha-alvo', 'Antracnose', 'Mofo-branco', 'Cercosporiose', 'Mancha-branca', 'Enfezamento', 'Ferrugem-alaranjada'],
   'Falha de estande': ['Falha no plantio', 'Morte de plantas', 'Replantio necessário'],
-}
-
-/** Foto reduzida (até 1600 px, JPEG): economiza dados e espaço no celular. */
-async function reduzir(arq: File): Promise<Blob> {
-  try {
-    const img = await createImageBitmap(arq)
-    const k = Math.min(1, 1600 / Math.max(img.width, img.height))
-    const tela = document.createElement('canvas')
-    tela.width = Math.round(img.width * k); tela.height = Math.round(img.height * k)
-    tela.getContext('2d')!.drawImage(img, 0, 0, tela.width, tela.height)
-    return await new Promise((ok) => tela.toBlob((b) => ok(b ?? arq), 'image/jpeg', 0.8))
-  } catch {
-    return arq
-  }
 }
 
 /** Registro rápido de problema: tipo, nome se souber, gravidade, foto, ponto e quem viu. */

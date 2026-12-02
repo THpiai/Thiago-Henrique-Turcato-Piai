@@ -428,6 +428,46 @@ try {
   ok(fechou.length === 2 && fechou.some((l) => l.area_ha === 50) && fechou.every((l) => l.data_fim), 'término subiu com a data e a área feita corrigida')
   ok(await pagina.locator('.em-andamento li', { hasText: 'Adubação' }).count() === 0, 'operação sai de "em andamento" depois de terminar')
 
+  // Aplicação aérea: avião com parâmetros de voo; a segunda com o mesmo prefixo repete os parâmetros.
+  const aerea = async (prefixo, preencher) => {
+    await pagina.getByRole('button', { name: /Registrar/ }).click()
+    await pagina.getByRole('button', { name: /Operação/ }).click()
+    await espera('Você está no T01 Sede')
+    await pagina.getByRole('radio', { name: 'Pulverização' }).click()
+    await pagina.getByRole('radio', { name: 'Avião' }).click()
+    await espera('Voo (avião)')
+    await pagina.getByLabel('Prefixo do avião').fill(prefixo)
+    await preencher()
+  }
+  await aerea('PR-ABC', async () => {
+    await pagina.getByLabel('Empresa', { exact: true }).fill('Aero Teste')
+    await pagina.getByLabel('Altura m').fill('3,5')
+    await pagina.getByLabel('Faixa m').fill('18')
+    await pagina.getByLabel('Velocidade km/h').fill('210')
+    await pagina.getByLabel('Ponta ou atomizador').fill('CP-11TT')
+    await pagina.getByRole('radio', { name: 'Média', exact: true }).click()
+    await pagina.getByLabel('Vazão L/ha').fill('20')
+    await pagina.locator('fieldset.voo input[type=file]').setInputFiles({ name: 'relatorio.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkqP9fDwAEfQHy3WjvzQAAAABJRU5ErkJggg==', 'base64') })
+    await pagina.getByAltText('Foto do relatório').waitFor()
+    await foto('16-aplicacao-aerea')
+    await pagina.getByRole('button', { name: 'Salvar operação' }).click()
+    await espera('Operação salva.')
+  })
+  for (let i = 0; i < 50 && !(banco.operacoes ?? []).some((o) => o.modo_aplicacao === 'Avião'); i++) await pagina.waitForTimeout(200)
+  const voo1 = banco.operacoes.find((o) => o.modo_aplicacao === 'Avião')
+  ok(voo1 && voo1.aplicacao_aerea.aeronave === 'PR-ABC' && voo1.aplicacao_aerea.altura_m === 3.5 && voo1.aplicacao_aerea.gota === 'Média'
+    && voo1.volume_calda_l_ha === 20 && /^operacoes\/[0-9a-f-]{36}\.jpg$/.test(voo1.foto_path), 'aplicação aérea subiu com parâmetros de voo, vazão e foto do relatório')
+  await espera('Olá, Thiago')
+  await aerea('PR-ABC', async () => {
+    await espera('Parâmetros da última aplicação desta aeronave preenchidos')
+    ok((await pagina.getByLabel('Faixa m').inputValue()) === '18' && (await pagina.getByLabel('Empresa', { exact: true }).inputValue()) === 'Aero Teste', 'mesmo prefixo repete faixa e empresa da última aplicação')
+  })
+  await pagina.locator('.abas').getByRole('button', { name: /Início/ }).click()
+  await pagina.getByRole('button', { name: /T01 Sede/ }).click()
+  await espera('Avião PR-ABC (Aero Teste)')
+  await pagina.locator('section', { has: pagina.locator('.aplicacoes') }).screenshot({ path: `${SAIDA}/16a-aplicacao-aerea-talhao.png` })
+  ok(true, 'talhão mostra a aplicação aérea com os parâmetros')
+
   // Padrão mercado no cadastro de insumo.
   await pagina.locator('.secundarias').getByRole('button', { name: /Insumos/ }).click()
   await pagina.getByRole('button', { name: '+ Insumo' }).click()

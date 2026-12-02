@@ -1,4 +1,5 @@
 import type { TabelaSync } from './db'
+import { problemaAereo } from './aereo'
 
 /** Regras de cada formulário. As mesmas faixas estão no banco (migração 0009), que recusa
  *  o que escapar daqui; aqui o aviso aparece na hora, ainda sem sinal. */
@@ -71,8 +72,9 @@ export function problema(tabela: TabelaSync, linha: Record<string, unknown>, ago
     if (typeof v === 'string' && v.length > max) return `Texto muito longo (máximo de ${max} caracteres).`
   }
   if (tabela === 'operacoes') {
-    const p = fimESobras(linha, agora)
+    const p = fimESobras(linha, agora) ?? problemaAereo(linha.aplicacao_aerea)
     if (p) return p
+    if (linha.modo_aplicacao != null && !['Terrestre', 'Avião', 'Drone'].includes(String(linha.modo_aplicacao))) return 'Modo de aplicação inválido.'
   }
   if (r.data && linha[r.data] != null) {
     const s = String(linha[r.data])

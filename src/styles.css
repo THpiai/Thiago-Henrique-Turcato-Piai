@@ -615,3 +615,6 @@ button.linha-barra:hover { background: var(--papel-2); }
 .lista-historico .campo { margin-bottom: 0.4rem; }
 .fonte-ref { margin-top: 0.5rem; font-size: 0.72rem; }
 .coluna .val { position: relative; z-index: 2; align-self: center; background: var(--papel); padding: 0 0.3rem; border-radius: 4px; }
+.selo.modo { margin-left: 0.5rem; background: var(--papel-2); color: var(--tinta, inherit); vertical-align: middle; }
+.selo.modo::before { display: none; }
+fieldset.voo .chips { flex-wrap: wrap; }

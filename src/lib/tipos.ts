@@ -43,6 +43,20 @@ export type Operacao = Local & Apagavel & {
   lote_id?: string | null
   /** Outras variedades que entraram no plantio (sobra de bag). */
   sobras?: Sobra[] | null
+  /** Terrestre, Avião ou Drone (vazio = terrestre, registros antigos). */
+  modo_aplicacao?: 'Terrestre' | 'Avião' | 'Drone' | null
+  /** Parâmetros de voo, só na aplicação aérea. Unidades no nome do campo. */
+  aplicacao_aerea?: AplicacaoAerea | null
+  /** Foto (ex.: relatório operacional da empresa aérea). */
+  foto_path?: string | null
+}
+export type AplicacaoAerea = {
+  /** Empresa aérea, ou "Própria". */
+  empresa?: string; /** Prefixo do avião (PR-XXX) ou modelo do drone. */ aeronave?: string; piloto?: string
+  altura_m?: number; faixa_m?: number; velocidade_kmh?: number
+  /** Ponta ou atomizador (ex.: CP-11TT, Micronair AU5000). */ ponta?: string
+  /** Classe de gota ASABE. */ gota?: string
+  /** Hora em que terminou (HH:MM), no mesmo dia do início. */ termino?: string
 }
 /** Variedade que entrou numa parte pequena do talhão; as medidas são opcionais. */
 export type Sobra = { cultivar: string; sementes?: string | null; area_ha?: number | null }
