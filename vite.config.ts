@@ -14,7 +14,7 @@ export default defineConfig({
         short_name: 'PIAI',
         description: 'Registro de campo e painel da fazenda Flor da Mata',
         lang: 'pt-BR',
-        theme_color: '#3f5233',
+        theme_color: '#2b2e27',
         background_color: '#f4f1e8',
         display: 'standalone',
         start_url: './',
