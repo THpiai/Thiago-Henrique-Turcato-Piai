@@ -7,7 +7,7 @@ import { resumoTalhao, type Resumo } from '../lib/painel'
 import { grupoSafra, listaSafras } from '../lib/safra'
 import { contornoParaPontos, type Ponto } from '../lib/geo'
 import { fmtN } from '../lib/formato'
-import { Aviso } from '../components/ui'
+import { Carregando, Aviso } from '../components/ui'
 import { Estadio } from './Talhao'
 import { FiltroTalhoes } from '../components/FiltroTalhoes'
 import { naSelecao, useSelecao } from '../lib/filtro'
@@ -51,7 +51,7 @@ export function Safra({ abrirTalhao, ir }: { abrirTalhao: (id: string) => void; 
   const daSafra = useMemo(() => todaSafra.filter((r) => naSelecao(sel, r.talhao.id)), [todaSafra, sel])
   const noMapa = useMemo(() => (d ? d.talhoes.filter((t) => naSelecao(sel, t.id)) : []), [d, sel])
 
-  if (!d) return <p className="vazio">Carregando…</p>
+  if (!d) return <Carregando />
   const area = daSafra.reduce((s, r) => s + Number(r.talhao.area_ha), 0)
   const porCultura = new Map<string, number>()
   for (const r of daSafra) porCultura.set(r.ciclo!.cultura, (porCultura.get(r.ciclo!.cultura) ?? 0) + Number(r.talhao.area_ha))

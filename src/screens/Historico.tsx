@@ -5,7 +5,7 @@ import { fmtN, num } from '../lib/formato'
 import { salvar } from '../lib/sync'
 import { grupoSafra } from '../lib/safra'
 import { referenciaCultura } from '../lib/mercado'
-import { Aviso, Escolha, Rotulo } from '../components/ui'
+import { Carregando, Aviso, Escolha, Rotulo } from '../components/ui'
 import type { Ciclo, Talhao } from '../lib/tipos'
 
 const FAMILIAS = ['Soja', 'Safrinha', 'Cana'] as const
@@ -38,7 +38,7 @@ export function Historico({ voltar }: { voltar: () => void }) {
   const [familia, setFamilia] = useState<Familia>('Soja')
   const [ano, setAno] = useState(hoje - 1)
   // O formulário só nasce com os dados lidos: abre já com os números da safra lançada antes.
-  if (!tLidos || !cLidos) return <p className="vazio">Carregando…</p>
+  if (!tLidos || !cLidos) return <Carregando />
   const talhoes = tLidos.filter((t) => t.ativo !== false)
   const ciclos = cLidos.filter((c) => !c.excluido_em)
   if (!talhoes.length) return <div className="tela"><button className="voltar" onClick={voltar}>‹ Voltar</button><h1>Safras passadas</h1><Aviso>Desenhe os talhões no Mapa primeiro.</Aviso></div>

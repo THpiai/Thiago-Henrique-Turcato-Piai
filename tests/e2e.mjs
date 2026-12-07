@@ -59,7 +59,7 @@ for (let i = 0; ; i++) {
 console.log('servidor ok')
 const nav = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium' })
 const ctx = await nav.newContext({
-  viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
+  viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, colorScheme: process.env.E2E_TEMA === 'escuro' ? 'dark' : 'light', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
   geolocation: { latitude: -17.796, longitude: -50.896, accuracy: 8 }, permissions: ['geolocation'],
 })
 // Supabase simulado; vale para o contexto de computador e o de celular.

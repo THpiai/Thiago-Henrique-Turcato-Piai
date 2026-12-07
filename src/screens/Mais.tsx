@@ -6,7 +6,7 @@ import { fmtData, fmtDataHora, fmtN, hojeISO, num } from '../lib/formato'
 import type { TabelaSync } from '../lib/db'
 import { apagar, restaurar, salvar } from '../lib/sync'
 import { BotaoApagar, mostrarDesfazer } from '../components/Apagar'
-import { Aviso, Escolha, Rotulo } from '../components/ui'
+import { Carregando, Aviso, Escolha, Rotulo } from '../components/ui'
 import { Icone } from '../components/Icone'
 import { CLASSES_INSUMO, DICA_CLASSE, classeAtual } from '../lib/problemas'
 import { doseMercado, INSUMOS_MERCADO, precoMercado, referenciaCultura, referenciaInsumo } from '../lib/mercado'
@@ -64,7 +64,7 @@ export function Safras({ voltar, abrir }: { voltar: () => void; abrir: (talhaoId
 export function FormCiclo({ talhaoId, cicloId, pronto }: { talhaoId: string; cicloId?: string; pronto: () => void }) {
   const talhao = useLive(() => db.talhoes.get(talhaoId), [talhaoId])
   const atual = useLive(() => (cicloId ? db.ciclos.get(cicloId) : Promise.resolve(undefined)), [cicloId])
-  if (cicloId && !atual) return <p className="vazio">Carregando…</p>
+  if (cicloId && !atual) return <Carregando />
   return <FormCicloCampos talhaoNome={talhao?.nome ?? ''} talhaoId={talhaoId} c={atual} pronto={pronto} />
 }
 
