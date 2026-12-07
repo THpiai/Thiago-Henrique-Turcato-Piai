@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { fundoMapa } from '../lib/fundoMapa'
 import { useDados, useGps, useGravar, useIds, useSessao } from '../lib/hooks'
 import { areaHa, centro, contornoParaPontos, distanciaM, perimetroM, pontosParaContorno, type Ponto } from '../lib/geo'
 import { EditorContorno, enquadrarLivre } from '../lib/editor'
@@ -13,7 +14,6 @@ import { Aviso, Rotulo } from '../components/ui'
 import { Icone } from '../components/Icone'
 import type { Talhao } from '../lib/tipos'
 
-const SATELITE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 
 type Edicao = { pts: Ponto[]; passado: Ponto[][]; futuro: Ponto[][]; sel: number | null; talhao?: Talhao }
 
@@ -57,7 +57,7 @@ export function Mapa({ abrirTalhao }: { abrirTalhao: (id: string) => void }) {
   useEffect(() => {
     if (!caixa.current || mapa.current) return
     const m = L.map(caixa.current, { zoomControl: false, attributionControl: false }).setView([-19.9, -48.83], 12)
-    L.tileLayer(SATELITE, { maxZoom: 19 }).addTo(m)
+    fundoMapa(m)
     L.control.zoom({ position: 'topleft' }).addTo(m)
     L.control.scale({ position: 'topright', imperial: false }).addTo(m)
     camada.current = L.layerGroup().addTo(m)

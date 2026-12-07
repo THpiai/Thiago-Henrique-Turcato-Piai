@@ -29,7 +29,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         runtimeCaching: [
           {
-            urlPattern: /tile\.openstreetmap\.org|arcgisonline\.com/,
+            urlPattern: /tile\.openstreetmap\.org|arcgisonline\.com|sentinel\.arcgis\.com\/.*exportImage/,
             handler: 'CacheFirst',
             options: { cacheName: 'mapa', expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 90 } },
           },
