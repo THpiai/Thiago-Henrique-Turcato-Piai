@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { fundoMapa } from '../lib/fundoMapa'
 import { contornoParaPontos, type Ponto } from '../lib/geo'
 import type { Talhao } from '../lib/tipos'
 
-const SATELITE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 
 /** Mapa pequeno para marcar onde está o problema: começa no GPS; um toque muda o ponto. */
 export function MapaPonto({ talhao, ponto, muda }: { talhao?: Talhao; ponto: Ponto | null; muda: (p: Ponto) => void }) {
@@ -17,7 +17,7 @@ export function MapaPonto({ talhao, ponto, muda }: { talhao?: Talhao; ponto: Pon
   useEffect(() => {
     if (!caixa.current || mapa.current) return
     const m = L.map(caixa.current, { zoomControl: false, attributionControl: false }).setView([-19.9, -48.83], 13)
-    L.tileLayer(SATELITE, { maxZoom: 19 }).addTo(m)
+    fundoMapa(m)
     camada.current = L.layerGroup().addTo(m)
     m.on('click', (e: L.LeafletMouseEvent) => mudaRef.current([e.latlng.lat, e.latlng.lng]))
     mapa.current = m
