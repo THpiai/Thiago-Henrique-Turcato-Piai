@@ -635,3 +635,4 @@ fieldset.voo .chips { flex-wrap: wrap; }
 .fundo-data { display: grid; gap: 4px; font-size: 12px; color: var(--mudo); }
 .fundo-data select { font: inherit; font-size: 13px; padding: 6px; border-radius: 8px; border: 1px solid var(--linha-forte); background: var(--papel); color: var(--tinta); }
 .fundo-credito { font-size: 10.5px; }
+.fundo-s2-realce { filter: contrast(1.45) saturate(1.5) brightness(0.92); }

@@ -44,21 +44,21 @@ console.log(JSON.stringify(relatorio, null, 2))
 
 // Antes/depois lado a lado.
 const nav = await chromium.launch()
-const pg = await nav.newPage({ viewport: { width: 1860, height: 1000 }, deviceScaleFactor: 1 })
+const pg = await nav.newPage({ viewport: { width: 1860, height: 760 }, deviceScaleFactor: 1 })
 const fmt = (d) => d ? d.split('-').reverse().join('/') : '?'
 const mes = (n) => n ? `${['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][Number(String(n).slice(4, 6)) - 1]}/${String(n).slice(0, 4)}` : '?'
 for (const s of relatorio.sedes) {
   const fina = Object.values(s.esri)[0]
   const b64 = (a) => require('node:fs').readFileSync(`${SAIDA}/${a}`).toString('base64')
   const html = `<html><body style="margin:0;background:#1b1e18;font:600 26px Inter,system-ui,sans-serif;color:#fff">
-  <div style="padding:18px 24px;font-size:30px">Sede ${s.nome} · recorte de ~4 × 4 km</div>
+  <div style="padding:18px 24px;font-size:30px">Sede ${s.nome} · recorte de ~4 × 4 km · talhões e dados do app não mudam, só o fundo</div>
   <div style="display:flex;gap:20px;padding:0 24px">
    <figure style="margin:0"><img src="data:image/jpeg;base64,${b64(s.slug + '-detalhe.jpg')}" width="590"><figcaption style="padding:10px 0">ANTES · Detalhe (Esri) · foto de ${mes(fina?.SRC_DATE)}</figcaption></figure>
-   <figure style="margin:0"><img src="data:image/jpeg;base64,${b64(s.slug + '-recente.jpg')}" width="590"><figcaption style="padding:10px 0">DEPOIS · Recente (Sentinel-2) · ${fmt(s.recente)}</figcaption></figure>
+   <figure style="margin:0"><img src="data:image/jpeg;base64,${b64(s.slug + '-recente.jpg')}" width="590" style="filter: contrast(1.45) saturate(1.5) brightness(0.92)"><figcaption style="padding:10px 0">DEPOIS · Recente (Sentinel-2) · ${fmt(s.recente)}</figcaption></figure>
    <figure style="margin:0"><img src="data:image/jpeg;base64,${b64(s.slug + '-vigor.jpg')}" width="590"><figcaption style="padding:10px 0">Vigor (NDVI) · ${fmt(s.recente)}</figcaption></figure>
   </div></body></html>`
   await pg.setContent(html)
   await pg.waitForTimeout(300)
-  await pg.screenshot({ path: `${SAIDA}/antes-depois-${s.slug}.png`, fullPage: true })
+  await pg.screenshot({ path: `${SAIDA}/antes-depois-${s.slug}.png`, fullPage: false })
 }
 await nav.close()

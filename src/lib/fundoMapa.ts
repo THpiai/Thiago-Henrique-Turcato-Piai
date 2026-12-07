@@ -3,7 +3,7 @@
 //
 // - Detalhe: Esri World Imagery (≈0,3–0,5 m), atualizada pela Esri a cada poucos anos.
 // - Recente: Sentinel-2 (ESA/Copernicus, 10 m), passa a cada ~5 dias; mostra a cena mais nova com pouca nuvem.
-// - Vigor: a mesma cena do Sentinel-2 em NDVI (verde forte = planta vigorosa, vermelho = solo exposto).
+// - Vigor: a mesma cena do Sentinel-2 em NDVI (verde = mais vigor, marrom = solo exposto).
 // A escolha vale para todos os mapas do app e fica guardada no aparelho.
 
 import L from 'leaflet'
@@ -19,7 +19,8 @@ class CamadaS2 extends L.TileLayer {
   private fonte: Exclude<Fonte, 'detalhe'>
   private data: string | null
   constructor(fonte: Exclude<Fonte, 'detalhe'>, data: string | null) {
-    super('', { maxZoom: 19, maxNativeZoom: 16 })
+    // Cor natural do Sentinel-2 vem esbranquiçada (névoa): o realce vai por CSS, sem emendas entre ladrilhos.
+    super('', { maxZoom: 19, maxNativeZoom: 16, className: fonte === 'recente' ? 'fundo-s2-realce' : '' })
     this.fonte = fonte
     this.data = data
   }

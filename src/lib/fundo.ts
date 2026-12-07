@@ -17,7 +17,7 @@ export const NUVEM_MAX = 0.2
 export const NOMES: Record<Fonte, { titulo: string; nota: string }> = {
   detalhe: { titulo: 'Detalhe', nota: 'Alta resolução (Esri), foto de alguns anos atrás' },
   recente: { titulo: 'Recente', nota: 'Sentinel-2, 10 m, nova a cada ~5 dias' },
-  vigor: { titulo: 'Vigor (NDVI)', nota: 'Sentinel-2: verde forte = lavoura vigorosa, vermelho = solo exposto' },
+  vigor: { titulo: 'Vigor (NDVI)', nota: 'Sentinel-2: verde = mais vigor, amarelo = menos, marrom = solo exposto' },
 }
 
 export function lerEscolha(): Escolha {
