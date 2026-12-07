@@ -96,7 +96,19 @@ const supabaseSimulado = async (r) => {
   if ((req.headers()['accept'] ?? '').includes('vnd.pgrst.object')) return json(linhas[0] ?? null)
   return json(linhas)
 }
-await ctx.route(/arcgisonline|openstreetmap/, (r) => r.abort())
+// Imagem de satélite: no CI com E2E_IMAGEM_REAL=1 vem da internet; aqui, só os dados (datas) simulados.
+const IMAGEM_REAL = process.env.E2E_IMAGEM_REAL === '1'
+const fundoSimulado = async (r) => {
+  const u = r.request().url()
+  if (/World_Imagery_Metadata/.test(u)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ features: [{ attributes: { SRC_DATE: 20230823, SRC_RES: 0.46 } }] }) })
+  if (/Sentinel2\/ImageServer\/query/.test(u)) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ features: [
+    { attributes: { acquisitiondate: Date.parse(iso(4) + 'T13:20:00Z'), cloudcover: 0.02 } },
+    { attributes: { acquisitiondate: Date.parse(iso(9) + 'T13:20:00Z'), cloudcover: 0.41 } },
+    { attributes: { acquisitiondate: Date.parse(iso(14) + 'T13:20:00Z'), cloudcover: 0.0 } },
+  ] }) })
+  return r.abort()
+}
+if (!IMAGEM_REAL) await ctx.route(/arcgisonline|openstreetmap|arcgis\.com/, fundoSimulado)
 await ctx.route(/supabase\.co/, supabaseSimulado)
 
 console.log('navegador ok')
@@ -286,6 +298,25 @@ try {
   await pagina.waitForFunction(() => document.querySelectorAll('path.leaflet-interactive').length >= 3, null, { timeout: 10000 }).catch(() => {})
   ok(await pagina.locator('path.leaflet-interactive').count() >= 3, 'mapa desenha os talhões')
   await foto('5-mapa')
+  // Fundo do mapa: troca para Sentinel-2 recente sem mexer nos talhões; vale para os outros mapas.
+  const nTalhoes = await pagina.locator('path.leaflet-interactive').count()
+  await pagina.locator('.fundo-botao').click()
+  await espera('Foto deste ponto: ago/2023')
+  await foto('5b-fundo-detalhe')
+  await pagina.locator('.fundo-opcao', { hasText: 'Recente' }).click()
+  await pagina.waitForFunction(() => [...document.querySelectorAll('.fundo-data select option')].length >= 4, null, { timeout: 10000 })
+  ok(/Recente/.test(await pagina.locator('.fundo-botao').innerText()), 'botão mostra a imagem Recente')
+  ok(await pagina.locator('img.leaflet-tile[src*="sentinel.arcgis.com"]').count() > 0 || IMAGEM_REAL, 'mapa pede ladrilhos do Sentinel-2')
+  ok(await pagina.locator('path.leaflet-interactive').count() === nTalhoes, 'trocar o fundo não mexe nos talhões')
+  await pagina.locator('.fundo-data select').selectOption({ index: 3 })
+  await pagina.waitForTimeout(300)
+  ok(await pagina.evaluate(() => JSON.parse(localStorage.getItem('piai-fundo')).data) !== null, 'data escolhida fica guardada')
+  await foto('5c-fundo-recente')
+  await pagina.locator('.fundo-opcao', { hasText: 'Vigor' }).click()
+  await pagina.waitForTimeout(400)
+  await foto('5d-fundo-vigor')
+  await pagina.locator('.fundo-opcao', { hasText: 'Detalhe' }).click()
+  await pagina.locator('.fundo-botao').click()
   await pagina.getByRole('button', { name: /Estoque/ }).click()
   await espera('Inseticida Y')
   await foto('6-estoque')
@@ -605,7 +636,7 @@ try {
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
     geolocation: { latitude: -17.79, longitude: -50.91, accuracy: 6 }, permissions: ['geolocation'],
   })
-  await cel.route(/arcgisonline|openstreetmap/, (r) => r.abort())
+  if (!IMAGEM_REAL) await cel.route(/arcgisonline|openstreetmap|arcgis\.com/, fundoSimulado)
   await cel.route(/supabase\.co/, supabaseSimulado)
   const tel = await cel.newPage()
   tel.on('pageerror', (e) => erros.push(String(e)))

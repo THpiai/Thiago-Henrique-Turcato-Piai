@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { fundoMapa } from '../lib/fundoMapa'
 import { useDados } from '../lib/hooks'
 import { resumoTalhao, type Resumo } from '../lib/painel'
 import { grupoSafra, listaSafras } from '../lib/safra'
@@ -15,7 +16,6 @@ import { Rendimento } from '../components/Rendimento'
 import { Icone } from '../components/Icone'
 import { useSessao } from '../lib/hooks'
 
-const SATELITE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 const COR = { bom: '#3f9a4a', atencao: '#e0a526', critico: '#d6452f', 'sem-dados': '#8a8270' } as const
 const ROTULO = { bom: 'Em dia', atencao: 'Atenção', critico: 'Crítico', 'sem-dados': 'Sem safra' } as const
 const ORDEM = { critico: 0, atencao: 1, bom: 2, 'sem-dados': 3 } as const
@@ -133,7 +133,7 @@ function MapaSafra({ resumos, talhoes, abrir }: { resumos: Resumo[]; talhoes: Re
   useEffect(() => {
     if (!caixa.current || mapa.current) return
     const m = L.map(caixa.current, { zoomControl: false, attributionControl: false }).setView([-19.9, -48.83], 12)
-    L.tileLayer(SATELITE, { maxZoom: 19 }).addTo(m)
+    fundoMapa(m)
     L.control.zoom({ position: 'topleft' }).addTo(m)
     camada.current = L.layerGroup().addTo(m)
     mapa.current = m

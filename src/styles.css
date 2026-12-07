@@ -323,7 +323,7 @@ fieldset > .secundario { margin-bottom: 0.8rem; }
 }
 @media (min-width: 1024px) {
   .tela-mapa { height: 100dvh; }
-  .leaflet-top.leaflet-right { right: 410px; }
+  .tela-mapa .leaflet-top.leaflet-right { right: 410px; }
   .painel-mapa { left: auto; right: 1rem; top: 1rem; bottom: auto; width: 380px; max-height: calc(100dvh - 2rem); padding: 1.1rem; }
 }
 .cabeca-painel { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
@@ -703,3 +703,21 @@ button.linha-barra:hover { background: var(--papel-2); }
 .selo.modo { margin-left: 0.5rem; background: var(--papel-2); color: var(--tinta, inherit); vertical-align: middle; }
 .selo.modo::before { display: none; }
 fieldset.voo .chips { flex-wrap: wrap; }
+
+/* ── Fundo do mapa: botão para trocar a imagem de satélite ── */
+.fundo-mapa { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.fundo-painel { max-height: calc(100% - 20px); overflow: auto; }
+.fundo-botao { font: 600 12px/1 var(--sans); color: #fff; background: rgb(15 20 15 / 0.72); border: 1px solid rgb(255 255 255 / 0.25); border-radius: 999px; padding: 8px 12px; cursor: pointer; backdrop-filter: blur(4px); white-space: nowrap; }
+.fundo-botao::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border: 1.5px solid currentColor; border-radius: 2px; transform: rotate(45deg) scale(0.8); }
+.fundo-botao[aria-expanded='true'] { background: var(--primario); }
+.fundo-painel { width: min(280px, calc(100vw - 40px)); background: var(--papel); color: var(--tinta); border: 1px solid var(--linha); border-radius: var(--raio-p); box-shadow: var(--sombra-alta); padding: 10px; display: grid; gap: 6px; font: 13px/1.35 var(--sans); }
+.fundo-painel[hidden] { display: none; }
+.fundo-painel > b { font-size: 13px; }
+.fundo-opcao { text-align: left; background: var(--papel-2); color: var(--tinta); border: 1px solid var(--linha); border-radius: 8px; padding: 7px 9px; cursor: pointer; font: inherit; }
+.fundo-opcao span { font-weight: 650; display: block; }
+.fundo-opcao small { font-size: 11.5px; }
+.fundo-opcao.ativa { border-color: var(--primario); background: var(--verde-claro); box-shadow: inset 3px 0 0 var(--primario); }
+.fundo-data { display: grid; gap: 4px; font-size: 12px; color: var(--mudo); }
+.fundo-data select { font: inherit; font-size: 13px; padding: 6px; border-radius: 8px; border: 1px solid var(--linha-forte); background: var(--papel); color: var(--tinta); }
+.fundo-credito { font-size: 10.5px; }
+.fundo-s2-realce { filter: contrast(1.45) saturate(1.5) brightness(0.92); }

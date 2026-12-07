@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { fundoMapa } from '../lib/fundoMapa'
 import type { Talhao } from '../lib/tipos'
 import type { SituacaoMapa } from '../lib/operacoes'
 import { contornoParaPontos, type Ponto } from '../lib/geo'
 
-const SATELITE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 export const COR_SITUACAO: Record<SituacaoMapa, string> = { feito: '#3f9a4a', andamento: '#e0a526', falta: '#c9c1ad', fora: '#8a8270' }
 export const ROTULO_SITUACAO: Record<SituacaoMapa, string> = { feito: 'Feito', andamento: 'Em andamento', falta: 'Falta fazer', fora: 'Fora da safra' }
 
@@ -27,7 +27,7 @@ export function MapaOperacao({ talhoes, marcados, situacao, alterna, tipo }: {
   useEffect(() => {
     if (!aberto || !caixa.current || mapa.current) return
     const m = L.map(caixa.current, { zoomControl: false, attributionControl: false }).setView([-19.9, -48.83], 12)
-    L.tileLayer(SATELITE, { maxZoom: 19 }).addTo(m)
+    fundoMapa(m)
     L.control.zoom({ position: 'topleft' }).addTo(m)
     camada.current = L.layerGroup().addTo(m)
     mapa.current = m
