@@ -13,12 +13,13 @@ import { doseMercado, INSUMOS_MERCADO, precoMercado, referenciaCultura, referenc
 import type { Ciclo, Insumo } from '../lib/tipos'
 
 export function Mais({ ir }: { ir: (tela: string) => void }) {
-  const { eu, gestor, sair } = useSessao()
+  const { eu, gestor, dono, sair } = useSessao()
   return (
     <div className="tela">
       <h1>Mais</h1>
       <div className="menu">
         <button onClick={() => ir('mapa')}><span className="icone"><Icone n="mapa" t={26} /></span><span><b>Mapa dos talhões</b><small>Desenhar e ajustar os contornos</small></span></button>
+        {dono && <button onClick={() => ir('compartilhar')}><span className="icone"><Icone n="seta" t={26} /></span><span><b>Compartilhar mapa</b><small>Link só de visualização dos talhões, para cooperado ou parceiro</small></span></button>}
         {gestor && <button onClick={() => ir('safras')}><span className="icone"><Icone n="folha" t={26} /></span><span><b>Safras</b><small>Cultura, cultivar, plantio, estádio e colheita por talhão</small></span></button>}
         {gestor && <button onClick={() => ir('historico')}><span className="icone"><Icone n="grafico" t={26} /></span><span><b>Safras passadas</b><small>Produtividade, área e custo de anos anteriores, para comparar</small></span></button>}
         {gestor && <button onClick={() => ir('insumos')}><span className="icone"><Icone n="frasco" t={26} /></span><span><b>Insumos</b><small>Produtos, classe, unidade e estoque mínimo</small></span></button>}

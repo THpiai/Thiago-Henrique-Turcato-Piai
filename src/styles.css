@@ -721,3 +721,26 @@ fieldset.voo .chips { flex-wrap: wrap; }
 .fundo-data select { font: inherit; font-size: 14px; padding: 6px 2.2rem 6px 10px; min-height: 44px; border-radius: 8px; border: 1px solid var(--linha-forte); background-color: var(--papel); color: var(--tinta); }
 .fundo-credito { font-size: 10.5px; }
 .fundo-s2-realce { filter: contrast(1.45) saturate(1.5) brightness(0.92); }
+
+/* ── Compartilhar mapa (dono) ── */
+.lista li:has(.acoes .mini) { padding-right: 0.95rem; }
+.lista li .acoes { margin-top: 0.5rem; }
+.lista li .acoes .mini { position: static; }
+
+/* ── Página do cooperado: só o mapa ── */
+.publico { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--grafite); }
+.publico-topo { display: flex; align-items: center; padding: calc(0.55rem + env(safe-area-inset-top, 0px)) 1rem 0.55rem; background: var(--grafite); color: var(--grafite-texto); }
+.publico-topo .marca-app { display: flex; align-items: center; gap: 0.6rem; }
+.publico-topo .marca-app img { border-radius: 8px; }
+.publico-topo .marca-app span { display: flex; flex-direction: column; line-height: 1.2; }
+.publico-topo small { color: var(--grafite-mudo); font-size: 0.78rem; }
+.publico-mapa { flex: 1; position: relative; background: #1f2a1f; }
+.publico-legenda { position: absolute; left: 0.75rem; bottom: calc(2.4rem + env(safe-area-inset-bottom, 0px)); z-index: 500; max-width: min(20rem, calc(100% - 1.5rem));
+  background: color-mix(in srgb, var(--papel) 94%, transparent); color: var(--tinta); border-radius: var(--raio); padding: 0.7rem 0.9rem; box-shadow: var(--sombra-alta); font-size: 0.88rem; }
+.publico-legenda ul { list-style: none; margin: 0.4rem 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.publico-legenda i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.45rem; vertical-align: -1px; }
+.publico-legenda small { color: var(--mudo); }
+.publico-aviso { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; text-align: center; padding: 2rem; }
+.publico-aviso img { border-radius: 12px; }
+.publico-aviso h1 { margin: 0.4rem 0 0; }
+.publico-aviso .primario { width: auto; }

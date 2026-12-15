@@ -46,6 +46,7 @@ const banco = {
   ],
 }
 const recebidos = []
+const rpcPublico = []
 const fotos = []
 let semSinal = false
 
@@ -60,7 +61,7 @@ console.log('servidor ok')
 const nav = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium' })
 const ctx = await nav.newContext({
   viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, colorScheme: process.env.E2E_TEMA === 'escuro' ? 'dark' : 'light', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo',
-  geolocation: { latitude: -17.796, longitude: -50.896, accuracy: 8 }, permissions: ['geolocation'],
+  geolocation: { latitude: -17.796, longitude: -50.896, accuracy: 8 }, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'],
 })
 // Supabase simulado; vale para o contexto de computador e o de celular.
 const supabaseSimulado = async (r) => {
@@ -77,6 +78,21 @@ const supabaseSimulado = async (r) => {
     return json({ Key: url.pathname.split('/object/')[1] })
   }
   const tabela = url.pathname.split('/').pop()
+  // Link de visualização do mapa: a única coisa que a página do cooperado pode pedir.
+  if (url.pathname.endsWith('/rpc/mapa_compartilhado')) {
+    rpcPublico.push(url.pathname)
+    const { p_token } = JSON.parse(req.postData())
+    const l = (banco.mapa_links ?? []).find((x) => x.token === p_token && !x.revogado_em)
+    if (!l) return json(null)
+    l.acessos++
+    return json({ para: l.para, expira_em: l.expira_em, talhoes: banco.talhoes.filter((t) => t.ativo !== false && t.contorno).map((t) => ({
+      nome: t.nome, area_ha: t.area_ha, contorno: t.contorno, cultura: banco.ciclos.find((c) => c.talhao_id === t.id)?.cultura ?? null })) })
+  }
+  if (tabela === 'mapa_links' && req.method() === 'POST') {
+    const l = { id: crypto.randomUUID(), token: 'ab'.repeat(32), acessos: 0, ultimo_acesso: null, revogado_em: null, created_at: new Date().toISOString(), ...JSON.parse(req.postData()) }
+    ;(banco.mapa_links ??= []).push(l)
+    return json(l, 201)
+  }
   if (req.method() === 'PATCH') {
     const id = url.searchParams.get('id').replace(/^eq\./, '')
     const campos = JSON.parse(req.postData())
@@ -691,6 +707,38 @@ try {
   await tel.waitForTimeout(400)
   await fotoCel('celular-5-salvos')
   await cel.close()
+
+  // Link só de visualização do mapa para cooperado.
+  await pagina.evaluate(() => { location.hash = '#/compartilhar' })
+  await pagina.getByRole('heading', { name: 'Compartilhar mapa' }).waitFor()
+  await pagina.getByLabel('Para quem').fill('João (cooperado)')
+  await pagina.getByRole('radio', { name: '30 dias' }).click()
+  await pagina.getByRole('button', { name: /Criar link/ }).click()
+  await espera('Ativo até')
+  const link = banco.mapa_links?.[0]
+  ok(link?.para === 'João (cooperado)' && link.expira_em, 'dono cria link de visualização com validade')
+  await foto('compartilhar-mapa')
+  const visitante = await nav.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, locale: 'pt-BR' })
+  if (!IMAGEM_REAL) await visitante.route(/arcgisonline|openstreetmap|arcgis\.com/, fundoSimulado)
+  const pedidos = []
+  await visitante.route(/supabase\.co/, (r) => { pedidos.push(new URL(r.request().url()).pathname); return supabaseSimulado(r) })
+  const coop = await visitante.newPage()
+  coop.on('pageerror', (e) => erros.push('cooperado: ' + e))
+  coop.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) erros.push(m.text()) })
+  await coop.goto(`${BASE}#/ver/${link.token}`)
+  await coop.getByText(/talhões · .* ha/).first().waitFor({ timeout: 10000 })
+  await coop.locator('.rotulo-talhao').first().waitFor()
+  ok(await coop.locator('.rotulo-talhao').count() === banco.talhoes.filter((t) => t.ativo !== false && t.contorno).length, 'cooperado vê os talhões desenhados no mapa')
+  ok(await coop.getByText('Compartilhado com João (cooperado)').count() === 1, 'página mostra para quem foi compartilhado')
+  ok(await coop.locator('nav.abas, .barra-sync, button:has-text("Registrar")').count() === 0, 'cooperado não vê menu nem botões do app')
+  ok(pedidos.length > 0 && pedidos.every((p) => p.endsWith('/rpc/mapa_compartilhado')), `cooperado só chama a função do mapa (${[...new Set(pedidos)].join(', ')})`)
+  ok(!(await coop.evaluate(() => navigator.serviceWorker?.controller)), 'link não instala o app no aparelho do cooperado')
+  await coop.waitForTimeout(300)
+  await coop.screenshot({ path: `${SAIDA}/cooperado-mapa.png` })
+  await coop.goto(`${BASE}#/ver/${'0'.repeat(64)}`)
+  await coop.getByText('Link indisponível').waitFor()
+  ok(true, 'link inválido ou desativado mostra "Link indisponível"')
+  await visitante.close()
 
   ok(erros.length === 0, 'sem erros de JavaScript' + (erros.length ? ': ' + erros.join(' | ') : ''))
   console.log('\nTODOS OS TESTES PASSARAM')

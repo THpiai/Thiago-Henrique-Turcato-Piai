@@ -19,6 +19,7 @@ import { Mapa } from './screens/Mapa'
 import { Safra } from './screens/Safra'
 import { Historico } from './screens/Historico'
 import { Equipe, Fila, FormCiclo, Insumos, Lixeira, Mais, Safras } from './screens/Mais'
+import { CompartilharMapa } from './screens/Compartilhar'
 import { BarraDesfazer, BarraErro } from './components/Apagar'
 
 /** Rota no endereço (#/tela/a/b) para o botão Voltar do celular funcionar. */
@@ -108,12 +109,13 @@ function Casca() {
       case 'equipe': return <Equipe voltar={voltar} />
       case 'fila': return <Fila voltar={voltar} />
       case 'lixeira': return <Lixeira voltar={voltar} />
+      case 'compartilhar': return <CompartilharMapa voltar={voltar} />
       default: return <Inicio abrirTalhao={abrirTalhao} ir={ir} />
     }
   })()
 
   const aba = ['registrar', 'operacao', 'campo', 'chuva'].includes(tela) ? 'registrar'
-    : ['mais', 'safras', 'ciclo', 'historico', 'insumos', 'equipe', 'fila', 'lixeira', 'mapa'].includes(tela) ? 'mais'
+    : ['mais', 'safras', 'ciclo', 'historico', 'insumos', 'equipe', 'fila', 'lixeira', 'mapa', 'compartilhar'].includes(tela) ? 'mais'
       : tela === 'talhao' ? 'inicio' : tela
   const abas = [
     { id: 'inicio', t: 'Início', i: 'inicio' }, { id: 'safra', t: 'Safra', i: 'folha' },
@@ -123,7 +125,7 @@ function Casca() {
   const extras = [
     { id: 'mapa', t: 'Mapa dos talhões', i: 'mapa' },
     ...(gestor ? [{ id: 'safras', t: 'Safras por talhão', i: 'folha' }, { id: 'insumos', t: 'Insumos', i: 'frasco' }] : []),
-    { id: 'equipe', t: 'Equipe', i: 'pessoas' }, { id: 'lixeira', t: 'Lixeira', i: 'lixo' }, { id: 'fila', t: 'Envio', i: 'sinal' },
+    { id: 'equipe', t: 'Equipe', i: 'pessoas' }, ...(eu.perfil === 'dono' ? [{ id: 'compartilhar', t: 'Compartilhar mapa', i: 'seta' }] : []), { id: 'lixeira', t: 'Lixeira', i: 'lixo' }, { id: 'fila', t: 'Envio', i: 'sinal' },
   ]
   return (
     <div className={tela === 'mapa' ? 'app com-mapa' : 'app'}>
